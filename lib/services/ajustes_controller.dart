@@ -11,6 +11,7 @@ class AjustesController extends ChangeNotifier {
 
   AjustesController(this._servicio);
 
+  // Valores por defecto hasta que se cargan las preferencias
   ThemeMode _modoTema = ThemeMode.system;
   PaletaFichas _paleta = PaletaFichas.clasica;
   bool _vibracion = true;
@@ -26,7 +27,9 @@ class AjustesController extends ChangeNotifier {
     _vibracion = await _servicio.leerVibracion();
   }
 
+  // Primero notificamos (para que se vea el cambio ya) y luego guardamos
   Future<void> cambiarModoTema(ThemeMode modo) async {
+    // si es el mismo no hacemos nada
     if (modo == _modoTema) return;
     _modoTema = modo;
     notifyListeners();
@@ -40,6 +43,7 @@ class AjustesController extends ChangeNotifier {
     await _servicio.guardarPaletaFichas(paleta);
   }
 
+  // Lo mismo para la vibración
   Future<void> cambiarVibracion(bool activa) async {
     _vibracion = activa;
     notifyListeners();
@@ -56,6 +60,7 @@ class AjustesScope extends InheritedNotifier<AjustesController> {
     required super.child,
   }) : super(notifier: controller);
 
+  /// Uso: `final ajustes = AjustesScope.of(context);`
   static AjustesController of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AjustesScope>();
     assert(scope != null, 'No hay AjustesScope en el árbol de widgets');
