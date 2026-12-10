@@ -14,6 +14,7 @@ class Usuario {
     required this.contrasena,
   });
 
+  // Para insertar en la BD (el id lo pone SQLite)
   Map<String, Object?> toMap() => {
         if (id != null) 'id': id,
         'usuario': usuario,
@@ -22,6 +23,7 @@ class Usuario {
         'contrasena': contrasena,
       };
 
+  // Para crear el usuario a partir de una fila de la consulta
   factory Usuario.fromMap(Map<String, Object?> map) => Usuario(
         id: map['id'] as int?,
         usuario: map['usuario'] as String,
