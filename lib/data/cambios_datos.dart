@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 /// Los DAO llaman a [notificar] tras insertar o borrar, y las pantallas
 /// de historial, ranking e inicio se recargan solas sin reiniciar la app.
 class CambiosDatos extends ChangeNotifier {
+  // Constructor privado + instancia única (singleton)
   CambiosDatos._();
   static final CambiosDatos instancia = CambiosDatos._();
 
