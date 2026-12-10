@@ -28,12 +28,15 @@ class _DetailScreenState extends State<DetailScreen> {
   @override
   void initState() {
     super.initState();
+    // Cargamos la partida con el id que nos han pasado por la ruta
     _futuro = _dao.obtenerPorId(widget.partidaId);
   }
 
+  // Para el botón de reintentar si falla la consulta
   void _recargar() =>
       setState(() => _futuro = _dao.obtenerPorId(widget.partidaId));
 
+  // Pregunta antes de borrar y si se borra vuelve atrás avisando a la lista
   Future<void> _eliminar() async {
     final ok = await ConfirmDialog.mostrar(
       context,
@@ -56,6 +59,7 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // la paleta elegida en Ajustes, para pintar la ficha del mismo color
     final paleta = AjustesScope.of(context).paleta;
     return Scaffold(
       appBar: AppBar(
@@ -75,7 +79,9 @@ class _DetailScreenState extends State<DetailScreen> {
         iconoVacio: Icons.search_off,
         mensajeVacio: 'Esta partida ya no existe',
         builder: (context, partida) {
+          // aquí ya sabemos que no es null (lo comprueba estaVacio)
           final p = partida!;
+          // Una tarjeta por cada dato de la partida
           final tarjetas = [
             StatCard(
                 titulo: 'Jugador', valor: p.usuario, icono: Icons.person),
@@ -111,6 +117,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 child: SizedBox(
                   width: 120,
                   height: 120,
+                  // Ficha grande con la ficha máxima conseguida
                   child: TileWidget(valor: p.fichaMaxima, paleta: paleta),
                 ),
               ),
