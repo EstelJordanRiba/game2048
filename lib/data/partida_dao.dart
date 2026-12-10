@@ -15,10 +15,12 @@ class PartidaDao {
 
   // ---------------------------------------------------------------- CRUD
 
+  /// Inserta una partida y devuelve el id nuevo.
   Future<int> insertar(Partida partida) async {
     try {
       final db = await _helper.database;
       final id = await db.insert(_tabla, partida.toMap());
+      // avisamos para que se refresquen historial y ranking
       CambiosDatos.instancia.notificar();
       return id;
     } catch (e) {
@@ -34,11 +36,13 @@ class PartidaDao {
   }) async {
     try {
       final db = await _helper.database;
+      // Vamos montando el WHERE según los filtros que lleguen
       final condiciones = <String>[];
       final argumentos = <Object?>[];
 
       if (jugador != null && jugador.trim().isNotEmpty) {
         condiciones.add('usuario LIKE ?');
+        // los % van en el argumento, no en la consulta
         argumentos.add('%${jugador.trim()}%');
       }
       if (fichaMinima != null && fichaMinima > 0) {
@@ -48,6 +52,7 @@ class PartidaDao {
 
       final filas = await db.query(
         _tabla,
+        // si no hay filtros se pasa null y salen todas
         where: condiciones.isEmpty ? null : condiciones.join(' AND '),
         whereArgs: argumentos.isEmpty ? null : argumentos,
         orderBy: 'fecha DESC',
@@ -58,6 +63,7 @@ class PartidaDao {
     }
   }
 
+  /// Una sola partida (pantalla de detalle). null si ya no existe.
   Future<Partida?> obtenerPorId(int id) async {
     try {
       final db = await _helper.database;
@@ -73,6 +79,7 @@ class PartidaDao {
     }
   }
 
+  /// Borra una partida. Devuelve cuántas filas se han borrado.
   Future<int> eliminar(int id) async {
     try {
       final db = await _helper.database;
@@ -96,6 +103,7 @@ class PartidaDao {
     }
   }
 
+  /// Vacía el historial entero (botón de la papelera).
   Future<int> eliminarTodo() async {
     try {
       final db = await _helper.database;
@@ -114,6 +122,7 @@ class PartidaDao {
   Future<int> finalizarPartida(Partida partida) async {
     try {
       final db = await _helper.database;
+      // txn en vez de db: todo lo de dentro va en la misma transacción
       final id = await db.transaction<int>((txn) async {
         final nuevoId = await txn.insert(_tabla, partida.toMap());
         await txn.delete(
@@ -138,6 +147,7 @@ class PartidaDao {
       final db = await _helper.database;
       final filas = await db.query(
         _tabla,
+        // si hay empate gana el que lo consiguió antes
         orderBy: 'puntuacion DESC, fecha ASC',
         limit: limite,
       );
@@ -151,6 +161,7 @@ class PartidaDao {
   Future<EstadisticasGlobales> estadisticasGlobales() async {
     try {
       final db = await _helper.database;
+      // Los alias tienen que coincidir con las claves de EstadisticasGlobales.fromMap
       final filas = await db.rawQuery('''
         SELECT COUNT(*) AS partidas,
                MAX(puntuacion) AS maxima,
@@ -189,6 +200,7 @@ class PartidaDao {
       final db = await _helper.database;
       final filas =
           await db.rawQuery('SELECT MAX(puntuacion) AS mejor FROM $_tabla');
+      // MAX devuelve null si la tabla está vacía
       return (filas.first['mejor'] as int?) ?? 0;
     } catch (e) {
       throw DatosException('No se ha podido leer la mejor puntuación', e);
