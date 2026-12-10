@@ -14,6 +14,8 @@ class EstadisticasGlobales {
     required this.tiempoTotalSegundos,
   });
 
+  // Con la tabla vacía SQLite devuelve null, por eso los ?? 0.
+  // AVG viene como double, el resto como int.
   factory EstadisticasGlobales.fromMap(Map<String, Object?> map) =>
       EstadisticasGlobales(
         partidasJugadas: (map['partidas'] as int?) ?? 0,
@@ -36,6 +38,7 @@ class EstadisticaJugador {
     required this.partidas,
   });
 
+  // Las claves son los alias del SELECT del DAO
   factory EstadisticaJugador.fromMap(Map<String, Object?> map) =>
       EstadisticaJugador(
         usuario: map['usuario'] as String,
