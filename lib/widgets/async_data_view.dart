@@ -10,9 +10,12 @@ import 'empty_state_view.dart';
 /// Los estados de carga, error y vacío se devuelven dentro de un ListView
 /// para que funcione «arrastrar hacia abajo» (RefreshIndicator).
 class AsyncDataView<T> extends StatelessWidget {
+  // el Future que hay que esperar (consulta a la BD)
   final Future<T> future;
+  // lo que se pinta cuando ya están los datos
   final Widget Function(BuildContext context, T datos) builder;
   final VoidCallback onRetry;
+  // para decidir cuándo enseñar el mensaje de "no hay datos"
   final bool Function(T datos)? estaVacio;
   final IconData iconoVacio;
   final String mensajeVacio;
@@ -27,6 +30,7 @@ class AsyncDataView<T> extends StatelessWidget {
     this.mensajeVacio = 'No hay datos que mostrar',
   });
 
+  // Mete el widget en un ListView para que se pueda arrastrar y recargar
   Widget _desplazable(Widget hijo) => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -64,6 +68,7 @@ class AsyncDataView<T> extends StatelessWidget {
           }
           return _desplazable(const CircularProgressIndicator());
         }
+        // Hay datos: miramos si están vacíos o los pintamos
         final datos = snapshot.data as T;
         if (estaVacio?.call(datos) ?? false) {
           return _desplazable(
