@@ -14,6 +14,7 @@ class ScoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     return Container(
+      // Cajita con el fondo del color primario del tema
       padding: const EdgeInsets.symmetric(
         horizontal: AppConstantes.espacioM,
         vertical: AppConstantes.espacioS,
@@ -31,6 +32,7 @@ class ScoreCard extends StatelessWidget {
                 .copyWith(color: colores.onPrimaryContainer),
           ),
           const SizedBox(height: AppConstantes.espacioXs),
+          // si la puntuación es muy larga se encoge en vez de cortarse
           FittedBox(
             child: Text(
               valor,
