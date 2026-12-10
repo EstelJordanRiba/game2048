@@ -14,8 +14,10 @@ import '../widgets/tile_widget.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  // Fichas de ejemplo para ver cómo queda cada paleta
   static const List<int> _muestra = [2, 8, 32, 128, 512, 2048];
 
+  // Borra todas las partidas y también el récord guardado en preferencias
   Future<void> _borrarHistorial(BuildContext context) async {
     final ok = await ConfirmDialog.mostrar(
       context,
@@ -26,6 +28,7 @@ class SettingsScreen extends StatelessWidget {
       destructivo: true,
     );
     if (!ok || !context.mounted) return;
+    // lo guardamos antes del await para no usar el context después
     final messenger = ScaffoldMessenger.of(context);
     try {
       final n = await PartidaDao().eliminarTodo();
@@ -37,6 +40,7 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  // Cierra la sesión y vuelve al login quitando todas las pantallas de la pila
   void _cerrarSesion(BuildContext context) {
     Sesion.cerrar();
     Navigator.of(context, rootNavigator: true)
@@ -45,6 +49,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Al leerlo así, la pantalla se redibuja sola cuando cambia algún ajuste
     final ajustes = AjustesScope.of(context);
     final estiloTitulo = Theme.of(context).textTheme.titleMedium;
 
@@ -55,6 +60,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           Text('Tema', style: estiloTitulo),
           const SizedBox(height: AppConstantes.espacioS),
+          // Claro / Oscuro / Sistema
           SegmentedButton<ThemeMode>(
             segments: const [
               ButtonSegment(
@@ -76,6 +82,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: AppConstantes.espacioL),
           Text('Colores de las fichas', style: estiloTitulo),
           const SizedBox(height: AppConstantes.espacioS),
+          // Un botón por cada paleta
           SegmentedButton<PaletaFichas>(
             segments: [
               for (final p in PaletaFichas.values)
@@ -101,6 +108,7 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppConstantes.espacioL),
+          // Activar o desactivar la vibración
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Vibración al mover'),
