@@ -12,6 +12,7 @@ import '../widgets/async_data_view.dart';
 import '../widgets/partida_list_item.dart';
 import '../widgets/stat_card.dart';
 
+// Las tres consultas del ranking juntas en un objeto
 class _DatosRanking {
   final List<Partida> top;
   final EstadisticasGlobales globales;
@@ -35,6 +36,7 @@ class _RankingScreenState extends State<RankingScreen> {
   void initState() {
     super.initState();
     _futuro = _cargar();
+    // igual que en el historial, se actualiza sola
     CambiosDatos.instancia.addListener(_recargar);
   }
 
@@ -44,6 +46,7 @@ class _RankingScreenState extends State<RankingScreen> {
     super.dispose();
   }
 
+  // Se hacen las tres consultas y se devuelve todo junto
   Future<_DatosRanking> _cargar() async {
     final top = await _dao.ranking();
     final globales = await _dao.estadisticasGlobales();
@@ -55,12 +58,14 @@ class _RankingScreenState extends State<RankingScreen> {
     if (mounted) setState(() => _futuro = _cargar());
   }
 
+  // Título de cada sección
   Widget _titulo(String texto) => Padding(
         padding: const EdgeInsets.fromLTRB(AppConstantes.espacioM,
             AppConstantes.espacioL, AppConstantes.espacioM, AppConstantes.espacioS),
         child: Text(texto, style: Theme.of(context).textTheme.titleLarge),
       );
 
+  // Dos StatCard una al lado de la otra
   Widget _parTarjetas(Widget a, Widget b) => Padding(
         padding: const EdgeInsets.symmetric(
             horizontal: AppConstantes.espacioM,
@@ -91,6 +96,7 @@ class _RankingScreenState extends State<RankingScreen> {
         child: AsyncDataView<_DatosRanking>(
           future: _futuro,
           onRetry: _recargar,
+          // sin partidas no tiene sentido enseñar nada
           estaVacio: (d) => d.globales.partidasJugadas == 0,
           iconoVacio: Icons.emoji_events_outlined,
           mensajeVacio: 'Juega tu primera partida para ver el ranking',
@@ -99,6 +105,7 @@ class _RankingScreenState extends State<RankingScreen> {
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
+                // Tarjetas con COUNT, MAX, AVG, SUM...
                 _titulo('Estadísticas globales'),
                 _parTarjetas(
                   StatCard(
@@ -130,6 +137,7 @@ class _RankingScreenState extends State<RankingScreen> {
                       valor: '${datos.porJugador.length}',
                       icono: Icons.people),
                 ),
+                // Las 10 mejores, con su posición. Al tocar se abre el detalle
                 _titulo('Top 10'),
                 for (var i = 0; i < datos.top.length; i++)
                   PartidaListItem(
@@ -140,6 +148,7 @@ class _RankingScreenState extends State<RankingScreen> {
                         Rutas.detalle,
                         arguments: datos.top[i].id),
                   ),
+                // Resultado del GROUP BY: mejor puntuación de cada jugador
                 _titulo('Por jugador'),
                 for (final j in datos.porJugador)
                   ListTile(

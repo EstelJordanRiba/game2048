@@ -15,6 +15,7 @@ import 'tile_widget.dart';
 class BoardWidget extends StatefulWidget {
   final List<int> valores;
   final PaletaFichas paleta;
+  // se llama con la dirección cuando el usuario desliza
   final ValueChanged<Direccion> onSwipe;
 
   const BoardWidget({
@@ -29,8 +30,10 @@ class BoardWidget extends StatefulWidget {
 }
 
 class _BoardWidgetState extends State<BoardWidget> {
+  // Lo que se ha movido el dedo desde que empezó el gesto
   Offset _desplazamiento = Offset.zero;
 
+  // Devuelve la dirección del gesto o null si no llega al mínimo
   Direccion? _calcularDireccion(Offset d) {
     if (d.distance < AppConstantes.umbralSwipe) return null; // demasiado corto
     if (d.dx.abs() > d.dy.abs()) {
@@ -44,7 +47,10 @@ class _BoardWidgetState extends State<BoardWidget> {
     const lado = AppConstantes.tamanoTablero;
     const sep = AppConstantes.separacionFichas;
 
+    // Al empezar se resetea, mientras se mueve se va sumando y al soltar
+    // se decide hacia dónde ha ido
     return GestureDetector(
+      // opaque para que detecte el gesto también en los huecos entre fichas
       behavior: HitTestBehavior.opaque,
       onPanStart: (_) => _desplazamiento = Offset.zero,
       onPanUpdate: (detalles) => _desplazamiento += detalles.delta,
@@ -55,6 +61,7 @@ class _BoardWidgetState extends State<BoardWidget> {
       child: ConstrainedBox(
         constraints:
             const BoxConstraints(maxWidth: AppConstantes.anchoMaximoTablero),
+        // Siempre cuadrado
         child: AspectRatio(
           aspectRatio: 1,
           child: Container(
@@ -65,6 +72,7 @@ class _BoardWidgetState extends State<BoardWidget> {
             ),
             child: Column(
               children: [
+                // 4 filas con 4 fichas cada una, con separación entre ellas
                 for (var fila = 0; fila < lado; fila++) ...[
                   if (fila > 0) const SizedBox(height: sep),
                   Expanded(
@@ -74,6 +82,7 @@ class _BoardWidgetState extends State<BoardWidget> {
                           if (col > 0) const SizedBox(width: sep),
                           Expanded(
                             child: TileWidget(
+                              // la lista es plana, por eso fila * 4 + columna
                               valor: widget.valores[fila * lado + col],
                               paleta: widget.paleta,
                             ),

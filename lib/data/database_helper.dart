@@ -15,17 +15,21 @@ class DatabaseHelper {
   static const String tablaPartidas = 'partidas';
   static const String tablaPartidaGuardada = 'partida_guardada';
 
+  // Singleton: solo hay una conexión abierta en toda la app
   DatabaseHelper._interno();
   static final DatabaseHelper instancia = DatabaseHelper._interno();
 
+  // null hasta que alguien pide la BD por primera vez
   Database? _db;
 
+  // Abre la BD la primera vez y luego devuelve siempre la misma
   Future<Database> get database async {
     _db ??= await _abrir();
     return _db!;
   }
 
   Future<Database> _abrir() async {
+    // Ruta donde Android/iOS guardan las bases de datos de la app
     final ruta = join(await getDatabasesPath(), nombreBd);
     return openDatabase(
       ruta,
@@ -54,7 +58,9 @@ class DatabaseHelper {
     if (oldVersion < 2) await _migrarAV2(db);
   }
 
+  // Tablas de la primera versión de la BD
   Future<void> _crearEsquemaV1(Database db) async {
+    // usuario es UNIQUE para que no se repitan nombres
     await db.execute('''
       CREATE TABLE $tablaUsuarios (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -65,6 +71,7 @@ class DatabaseHelper {
       )
     ''');
 
+    // Cada partida terminada. Si se borra el usuario se borran sus partidas (CASCADE)
     await db.execute('''
       CREATE TABLE $tablaPartidas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,6 +87,7 @@ class DatabaseHelper {
       )
     ''');
 
+    // Solo puede haber una fila (id = 1), es la partida a medias
     await db.execute('''
       CREATE TABLE $tablaPartidaGuardada (
         id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -91,6 +99,7 @@ class DatabaseHelper {
     ''');
 
     await db.execute(
+        // Índice para que el ranking (ORDER BY puntuacion) vaya más rápido
         'CREATE INDEX idx_partidas_puntuacion ON $tablaPartidas (puntuacion)');
   }
 
@@ -101,6 +110,7 @@ class DatabaseHelper {
         'ALTER TABLE $tablaPartidas ADD COLUMN tamano_tablero INTEGER NOT NULL DEFAULT 4');
   }
 
+  // Cierra la conexión con la BD
   Future<void> cerrar() async {
     await _db?.close();
     _db = null;

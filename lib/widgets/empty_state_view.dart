@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 class EmptyStateView extends StatelessWidget {
   final IconData icono;
   final String mensaje;
+  // botón opcional (por ejemplo "Reintentar")
   final Widget? accion;
 
   const EmptyStateView({
@@ -22,6 +23,7 @@ class EmptyStateView extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(AppConstantes.espacioXl),
       child: Column(
+        // min para que ocupe solo lo necesario y quede centrado
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icono, size: 64, color: colores.outline),

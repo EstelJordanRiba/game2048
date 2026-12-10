@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game2048/logic/game_logic.dart';
 
+// Tests de la lógica del juego (no hace falta emulador: flutter test)
 void main() {
+  // 2 + 2 -> 4 en la primera casilla y suma 4 puntos
   test('fusiona dos fichas iguales hacia la izquierda', () {
     final juego = GameLogic();
     juego.restaurar([
@@ -19,6 +21,7 @@ void main() {
     expect(juego.movimientos, 1);
   });
 
+  // Tablero de ajedrez con 2 y 4: no hay ninguna pareja al lado
   test('no hay movimientos con el tablero lleno y sin parejas', () {
     final juego = GameLogic();
     juego.restaurar([
@@ -31,6 +34,7 @@ void main() {
     expect(juego.hayMovimientos, isFalse);
   });
 
+  // Tiene que dar 4,4 y no 8
   test('una ficha solo se fusiona una vez por movimiento (2,2,2,2 -> 4,4)', () {
     final juego = GameLogic();
     juego.restaurar([
@@ -62,6 +66,7 @@ void main() {
     expect(juego.puntuacion, 4);
   });
 
+  // Si no se mueve nada no cuenta el movimiento ni cambian los puntos
   test('un movimiento que no cambia el tablero devuelve false', () {
     final juego = GameLogic();
     juego.restaurar([
@@ -78,6 +83,7 @@ void main() {
     expect(juego.puntuacion, 10);
   });
 
+  // Después de mover tiene que salir una ficha nueva en un hueco
   test('tras un movimiento válido aparece una ficha nueva (2 o 4)', () {
     final juego = GameLogic();
     juego.restaurar([

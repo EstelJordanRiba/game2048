@@ -18,8 +18,10 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  // pestaña seleccionada (0 = Inicio)
   int _indice = 0;
 
+  // Lo usa la barra y también los botones de la pantalla de inicio
   void _irA(int indice) => setState(() => _indice = indice);
 
   @override
@@ -28,6 +30,7 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(
         index: _indice,
         children: [
+          // el orden tiene que ser el mismo que el de los items de la barra
           HomeScreen(onIrA: _irA),
           const HistoryScreen(),
           const RankingScreen(),
@@ -37,6 +40,7 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _indice,
         onTap: _irA,
+        // fixed para que se vean siempre los 4 textos
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Inicio'),

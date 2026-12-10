@@ -15,6 +15,7 @@ class PartidaGuardadaDao {
     try {
       final db = await _helper.database;
       await db.insert(_tabla, partida.toMap(),
+          // replace: si ya había una partida guardada la machaca
           conflictAlgorithm: ConflictAlgorithm.replace);
       CambiosDatos.instancia.notificar();
     } catch (e) {
@@ -22,6 +23,7 @@ class PartidaGuardadaDao {
     }
   }
 
+  /// Devuelve la partida en curso o null si no hay ninguna.
   Future<PartidaGuardada?> obtener() async {
     try {
       final db = await _helper.database;
@@ -37,8 +39,10 @@ class PartidaGuardadaDao {
     }
   }
 
+  /// Para saber si enseñar el botón de "Continuar" en el inicio.
   Future<bool> existe() async => (await obtener()) != null;
 
+  /// Se borra al terminar la partida o al empezar una nueva.
   Future<void> borrar() async {
     try {
       final db = await _helper.database;

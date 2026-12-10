@@ -12,16 +12,19 @@ class PreferenciasService {
   static const String claveMejorPuntuacion = 'mejor_puntuacion';
   static const String claveVibracion = 'vibracion';
 
+  // Singleton, igual que el DatabaseHelper
   PreferenciasService._();
   static final PreferenciasService instancia = PreferenciasService._();
 
   SharedPreferences? _prefs;
 
+  // getInstance solo se llama una vez, después se reutiliza
   Future<SharedPreferences> get _p async =>
       _prefs ??= await SharedPreferences.getInstance();
 
   // --------------------------------------------------------- Modo de tema
 
+  // Se guarda el nombre del enum ("light", "dark" o "system")
   Future<void> guardarModoTema(ThemeMode modo) async {
     final p = await _p;
     await p.setString(claveModoTema, modo.name);
@@ -44,6 +47,7 @@ class PreferenciasService {
     await p.setString(clavePaletaFichas, paleta.name);
   }
 
+  // Si no hay nada guardado (o es un valor raro) se usa la clásica
   Future<PaletaFichas> leerPaletaFichas() async {
     final p = await _p;
     final valor = p.getString(clavePaletaFichas);
@@ -55,6 +59,7 @@ class PreferenciasService {
 
   // ------------------------------------------- Ampliaciones opcionales
 
+  // Para rellenar el campo de usuario en el login
   Future<void> guardarUltimoJugador(String nombre) async {
     final p = await _p;
     await p.setString(claveUltimoJugador, nombre);
@@ -79,6 +84,7 @@ class PreferenciasService {
     return p.getInt(claveMejorPuntuacion) ?? 0;
   }
 
+  // Botón de ajustes para poner el récord a 0
   Future<void> reiniciarMejorPuntuacion() async {
     final p = await _p;
     await p.remove(claveMejorPuntuacion);
@@ -89,6 +95,7 @@ class PreferenciasService {
     await p.setBool(claveVibracion, activa);
   }
 
+  // Por defecto la vibración está activada
   Future<bool> leerVibracion() async {
     final p = await _p;
     return p.getBool(claveVibracion) ?? true;

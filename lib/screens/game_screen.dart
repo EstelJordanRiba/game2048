@@ -18,8 +18,10 @@ import '../widgets/board_widget.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/score_card.dart';
 
+// Opciones del diálogo al darle a "atrás" con la partida a medias
 enum _OpcionSalida { guardar, salirSinGuardar, cancelar }
 
+// Opciones del diálogo de fin de partida
 enum _OpcionFin { jugarDeNuevo, volver }
 
 /// Pantalla de juego: tablero 4x4, puntuación, mejor puntuación,
@@ -33,16 +35,20 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
+// WidgetsBindingObserver para enterarnos de cuándo la app se va a segundo plano
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   final _juego = GameLogic();
   final _partidaDao = PartidaDao();
   final _guardadaDao = PartidaGuardadaDao();
   final _prefs = PreferenciasService.instancia;
+  // para poder recibir las flechas del teclado
   final _foco = FocusNode();
 
   Timer? _cronometro;
+  // tiempo de la partida, lo va sumando el cronómetro
   int _segundos = 0;
   int _mejor = 0;
+  // true mientras se carga la partida guardada
   bool _cargando = true;
   bool _terminada = false;
   bool _mostrarDetalles = true; // se alterna con doble toque en la puntuación
@@ -57,6 +63,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   @override
+  // Al salir paramos el cronómetro y quitamos el observer
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _cronometro?.cancel();
@@ -69,6 +76,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Future<void> _iniciar() async {
     try {
       PartidaGuardada? guardada;
+      // Solo buscamos partida guardada si venimos del botón "Continuar"
       if (widget.continuar) guardada = await _guardadaDao.obtener();
 
       if (guardada != null) {
@@ -79,9 +87,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         _juego.nuevaPartida();
         _segundos = 0;
       }
+      // El récord puede estar en la BD o en las preferencias, cogemos el mayor
       _mejor = max(await _partidaDao.mejorPuntuacion(),
           await _prefs.leerMejorPuntuacion());
     } catch (e) {
+      // si algo falla al menos que se pueda jugar
       _juego.nuevaPartida();
       _mostrarMensaje('No se pudo cargar la partida: $e');
     }
@@ -90,6 +100,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _arrancarCronometro();
   }
 
+  // Cada segundo suma 1 (y se para cuando la partida termina)
   void _arrancarCronometro() {
     _cronometro?.cancel();
     _cronometro = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -100,6 +111,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   // ---------------------------------------------- Guardado automático
 
   @override
+  // Si la app pasa a segundo plano se guarda la partida automáticamente
+  // y al volver se sigue contando el tiempo
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
@@ -110,6 +123,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
   }
 
+  // Guarda el estado actual en la tabla partida_guardada
   Future<void> _guardarPartida() async {
     if (_cargando || _terminada) return;
     try {
@@ -126,18 +140,24 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   // ---------------------------------------------------------- Movimiento
 
+  // Se llama desde el swipe, los botones y el teclado
   void _mover(Direccion direccion) {
     if (_cargando || _terminada) return;
     final haCambiado = _juego.mover(direccion);
     if (!haCambiado) return;
 
+    // vibración cortita si está activada en Ajustes
     if (_vibracion) HapticFeedback.selectionClick();
+    // el tablero ya ha cambiado en _juego, solo hay que redibujar
     setState(() {});
 
+    // si ya no se puede mover nada se acaba la partida
     if (!_juego.hayMovimientos) _finalizar();
   }
 
+  // Flechas del teclado (útil en el emulador)
   KeyEventResult _teclado(FocusNode nodo, KeyEvent evento) {
+    // solo al pulsar, si no se movería dos veces (al pulsar y al soltar)
     if (evento is! KeyDownEvent) return KeyEventResult.ignored;
     final tecla = evento.logicalKey;
     Direccion? direccion;
@@ -161,6 +181,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _cronometro?.cancel();
     setState(() => _terminada = true);
 
+    // Montamos la partida con todos los datos para guardarla en el historial
     final partida = Partida(
       usuarioId: Sesion.usuarioActual?.id,
       usuario: Sesion.nombre,
@@ -183,6 +204,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     final opcion = await showDialog<_OpcionFin>(
       context: context,
+      // no se puede cerrar tocando fuera, hay que elegir una opción
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text('¡Fin de la partida!'),
@@ -214,6 +236,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
   }
 
+  // Empieza otra partida sin salir de la pantalla
   void _empezarDeNuevo() {
     setState(() {
       _mejor = max(_mejor, _juego.puntuacion);
@@ -224,6 +247,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _arrancarCronometro();
   }
 
+  // Botón de reiniciar de la AppBar (pide confirmación)
   Future<void> _reiniciar() async {
     final ok = await ConfirmDialog.mostrar(
       context,
@@ -237,6 +261,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   // ------------------------------------------------ Botón «atrás»
 
+  // Lo llama PopScope cuando se intenta salir. Si didPop es true ya se ha salido
   Future<void> _alIntentarSalir(bool didPop, Object? resultado) async {
     if (didPop) return;
     final opcion = await showDialog<_OpcionSalida>(
@@ -264,6 +289,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
 
     if (!mounted) return;
+    // Según lo que elija: guardar y salir, borrar la guardada y salir, o nada
     switch (opcion) {
       case _OpcionSalida.guardar:
         await _guardarPartida();
@@ -287,6 +313,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (mounted) Navigator.of(context).pop();
   }
 
+  // SnackBar con un mensaje (normalmente errores)
   void _mostrarMensaje(String texto) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
@@ -294,6 +321,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   // ------------------------------------------------------------- Interfaz
 
+  // Puntos, mejor, movimientos y tiempo
   Widget _marcadores() {
     final mejor = max(_mejor, _juego.puntuacion);
     return GestureDetector(
@@ -311,6 +339,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               Expanded(child: ScoreCard(etiqueta: 'Mejor', valor: '$mejor')),
             ],
           ),
+          // Animación al mostrar/ocultar la segunda fila
           AnimatedSize(
             duration: AppConstantes.animacionColor,
             child: _mostrarDetalles
@@ -347,6 +376,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   /// Botones en pantalla: alternativa accesible al gesto de deslizar.
   Widget _botonesDireccion() {
+    // Función local para no repetir el mismo botón cuatro veces
     Widget boton(IconData icono, Direccion d, String ayuda) =>
         IconButton.filledTonal(
           tooltip: ayuda,
@@ -374,6 +404,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final ajustes = AjustesScope.of(context);
     final paleta = ajustes.paleta;
+    // se guarda aquí para usarlo en _mover sin necesitar el context
     _vibracion = ajustes.vibracion;
     final tablero = Center(
       child: BoardWidget(
@@ -385,6 +416,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
     return PopScope<Object?>(
       // Si hay partida en curso, al pulsar «atrás» se pide confirmación.
+      // solo deja salir directamente si no hay partida en marcha
       canPop: _cargando || _terminada,
       onPopInvokedWithResult: _alIntentarSalir,
       child: Scaffold(
@@ -407,6 +439,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   onKeyEvent: _teclado, // flechas del teclado
                   child: Padding(
                     padding: const EdgeInsets.all(AppConstantes.espacioM),
+                    // En horizontal el tablero va a la izquierda y lo demás a la derecha,
+                    // en vertical todo en columna
                     child: OrientationBuilder(
                       builder: (context, orientacion) {
                         if (orientacion == Orientation.landscape) {

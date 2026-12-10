@@ -22,6 +22,8 @@ class Partida {
     this.tamanoTablero = 4,
   });
 
+  // Objeto -> fila de la BD. El id solo se pone si ya existe
+  // (si es null lo genera SQLite con el AUTOINCREMENT)
   Map<String, Object?> toMap() => {
         if (id != null) 'id': id,
         'usuario_id': usuarioId,
@@ -34,6 +36,7 @@ class Partida {
         'tamano_tablero': tamanoTablero,
       };
 
+  // Fila de la BD -> objeto
   factory Partida.fromMap(Map<String, Object?> map) => Partida(
         id: map['id'] as int?,
         usuarioId: map['usuario_id'] as int?,
@@ -43,6 +46,7 @@ class Partida {
         movimientos: map['movimientos'] as int,
         duracionSegundos: map['duracion_segundos'] as int,
         fecha: map['fecha'] as String,
+        // por si viene de una BD antigua sin la columna
         tamanoTablero: (map['tamano_tablero'] as int?) ?? 4,
       );
 }

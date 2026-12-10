@@ -23,11 +23,13 @@ class StatCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(AppConstantes.espacioM),
+        // Icono a la izquierda y título + valor a la derecha
         child: Row(
           children: [
             Icon(icono, color: colores.primary),
             const SizedBox(width: AppConstantes.espacioM),
             Expanded(
+              // Expanded + ellipsis para que el texto no desborde en pantallas pequeñas
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -10,6 +10,7 @@ import 'database_helper.dart';
 class ResultadoAuth {
   final Usuario? usuario;
   final String? error;
+  // Dos constructores: o hay usuario o hay mensaje de error
   const ResultadoAuth.exito(this.usuario) : error = null;
   const ResultadoAuth.fallo(this.error) : usuario = null;
   bool get ok => usuario != null;
@@ -20,6 +21,7 @@ class UsuarioDao {
   final DatabaseHelper _helper = DatabaseHelper.instancia;
   static const String _tabla = DatabaseHelper.tablaUsuarios;
 
+  // Validación sencilla: algo@algo.algo
   static final RegExp _regexEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   static bool emailValido(String email) => _regexEmail.hasMatch(email.trim());
@@ -28,6 +30,7 @@ class UsuarioDao {
   static String cifrar(String contrasena) =>
       sha256.convert(utf8.encode(contrasena)).toString();
 
+  /// Registra un usuario nuevo después de validar los campos.
   Future<ResultadoAuth> registrar({
     required String usuario,
     required String email,
@@ -35,6 +38,7 @@ class UsuarioDao {
   }) async {
     try {
       final nombre = usuario.trim();
+      // Validaciones antes de tocar la BD
       if (nombre.isEmpty) {
         return const ResultadoAuth.fallo('El nombre de usuario es obligatorio');
       }
@@ -49,6 +53,7 @@ class UsuarioDao {
         return const ResultadoAuth.fallo('Ese nombre de usuario ya existe');
       }
 
+      // Nunca guardamos la contraseña en texto plano
       final nuevo = Usuario(
         usuario: nombre,
         fechaRegistro: DateTime.now().toIso8601String(),
@@ -58,6 +63,7 @@ class UsuarioDao {
       final db = await _helper.database;
       final id = await db.insert(_tabla, nuevo.toMap(),
           conflictAlgorithm: ConflictAlgorithm.abort);
+      // Devolvemos el usuario con el id que le ha dado SQLite
       return ResultadoAuth.exito(Usuario(
         id: id,
         usuario: nuevo.usuario,
@@ -70,6 +76,7 @@ class UsuarioDao {
     }
   }
 
+  /// Comprueba usuario y contraseña. Se compara el hash, no la contraseña.
   Future<ResultadoAuth> login(String usuario, String contrasena) async {
     try {
       final db = await _helper.database;
@@ -88,6 +95,7 @@ class UsuarioDao {
     }
   }
 
+  /// Busca un usuario por nombre (null si no existe).
   Future<Usuario?> buscarPorNombre(String usuario) async {
     final db = await _helper.database;
     final filas = await db.query(

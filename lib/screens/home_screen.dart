@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/score_card.dart';
 
+// Todo lo que necesita la pantalla de inicio junto, para cargarlo con un solo Future
 class _DatosInicio {
   final int mejor;
   final bool hayGuardada;
@@ -41,11 +42,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _futuro = _cargar();
+    // Si cambia algo en la BD (se termina una partida, se borra...) se recarga
     CambiosDatos.instancia.addListener(_recargar);
   }
 
   @override
   void dispose() {
+    // importante quitar el listener para que no se llame con la pantalla destruida
     CambiosDatos.instancia.removeListener(_recargar);
     super.dispose();
   }
@@ -54,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() => _futuro = _cargar());
   }
 
+  // Se mira el récord en la BD y en las preferencias y nos quedamos con el mayor
   Future<_DatosInicio> _cargar() async {
     final mejorBd = await _partidaDao.mejorPuntuacion();
     final mejorPrefs = await _prefs.leerMejorPuntuacion();
@@ -62,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return _DatosInicio(max(mejorBd, mejorPrefs), hayGuardada, ultimo);
   }
 
+  // Si ya hay una partida a medias avisamos antes de machacarla
   Future<void> _nuevaPartida(bool hayGuardada) async {
     if (hayGuardada) {
       final ok = await ConfirmDialog.mostrar(
@@ -78,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.of(context).pushNamed(Rutas.juego);
   }
 
+  // Abre el juego cargando la partida guardada
   Future<void> _continuar() async {
     await Navigator.of(context)
         .pushNamed(Rutas.juego, arguments: const JuegoArgs(continuar: true));
@@ -90,6 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: FutureBuilder<_DatosInicio>(
           future: _futuro,
           builder: (context, snapshot) {
+            // Mientras carga datos es null y se ponen valores por defecto
             final datos = snapshot.data;
             final hayGuardada = datos?.hayGuardada ?? false;
             return Center(
@@ -143,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                       const SizedBox(height: AppConstantes.espacioL),
                       OutlinedButton.icon(
+                        // Estos botones cambian de pestaña en vez de abrir una pantalla nueva
                         onPressed: () => widget.onIrA(1),
                         icon: const Icon(Icons.history),
                         label: const Text('Historial'),

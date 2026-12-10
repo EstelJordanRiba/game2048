@@ -15,6 +15,7 @@ class TileWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vacia = valor == 0;
+    // Casilla vacía: solo un cuadrado del color de fondo
     if (vacia) {
       return AnimatedContainer(
         duration: AppConstantes.animacionColor,
@@ -32,10 +33,13 @@ class TileWidget extends StatelessWidget {
         transitionBuilder: (child, animacion) =>
             ScaleTransition(scale: animacion, child: child),
         child: LayoutBuilder(
+          // la key cambia con el valor y eso es lo que dispara la animación
           key: ValueKey<int>(valor),
           builder: (context, c) {
+            // Medimos la ficha para que la placa del número sea proporcional
             final lado = c.biggest.shortestSide;
             return Align(
+              // un poco por debajo del centro, en la "boca" del gato
               alignment: const Alignment(0, 0.45),
               child: Container(
                 width: lado * 0.78,
@@ -72,6 +76,7 @@ class _GatitoPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Todo se dibuja en proporción al tamaño de la ficha (w y h)
     final w = size.width;
     final h = size.height;
     final relleno = Paint()..color = color;
@@ -80,6 +85,7 @@ class _GatitoPainter extends CustomPainter {
 
     // Orejas (triángulos en las esquinas superiores).
     for (final izq in [true, false]) {
+      // Se dibuja la misma oreja dos veces, la derecha en espejo (dir = -1)
       final x0 = izq ? 0.0 : w;
       final dir = izq ? 1.0 : -1.0;
       final oreja = Path()
@@ -88,6 +94,7 @@ class _GatitoPainter extends CustomPainter {
         ..lineTo(x0 + dir * w * 0.36, h * 0.16)
         ..close();
       canvas.drawPath(oreja, relleno);
+      // Parte rosa de dentro de la oreja
       final interior = Path()
         ..moveTo(x0 + dir * w * 0.06, h * 0.22)
         ..lineTo(x0 + dir * w * 0.09, h * 0.07)
@@ -120,6 +127,7 @@ class _GatitoPainter extends CustomPainter {
       ..color = const Color(0xFF3B2F2F).withOpacity(0.7)
       ..strokeWidth = w * 0.015
       ..strokeCap = StrokeCap.round;
+    // Dos bigotes a cada lado
     for (final dy in [0.40, 0.47]) {
       canvas.drawLine(Offset(w * 0.04, h * dy), Offset(w * 0.22, h * (dy + 0.02)), bigote);
       canvas.drawLine(Offset(w * 0.96, h * dy), Offset(w * 0.78, h * (dy + 0.02)), bigote);
@@ -127,5 +135,6 @@ class _GatitoPainter extends CustomPainter {
   }
 
   @override
+  // Solo se vuelve a pintar si cambia el color
   bool shouldRepaint(_GatitoPainter old) => old.color != color;
 }

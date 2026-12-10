@@ -8,6 +8,7 @@ class ConfirmDialog extends StatelessWidget {
   final String mensaje;
   final String textoConfirmar;
   final String textoCancelar;
+  // si es true el botón de confirmar sale en rojo (para borrar cosas)
   final bool destructivo;
 
   const ConfirmDialog({
@@ -38,6 +39,7 @@ class ConfirmDialog extends StatelessWidget {
         destructivo: destructivo,
       ),
     );
+    // si se cierra tocando fuera devuelve null, lo tratamos como cancelar
     return resultado ?? false;
   }
 
@@ -49,6 +51,7 @@ class ConfirmDialog extends StatelessWidget {
       content: Text(mensaje),
       actions: [
         TextButton(
+          // Cancelar -> false
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(textoCancelar),
         ),
@@ -59,6 +62,7 @@ class ConfirmDialog extends StatelessWidget {
                   foregroundColor: colores.onError,
                 )
               : null,
+          // Confirmar -> true
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(textoConfirmar),
         ),
