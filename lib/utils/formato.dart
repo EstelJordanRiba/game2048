@@ -2,11 +2,13 @@
 class Formato {
   Formato._();
 
+  // 5 -> "05"
   static String _dosDigitos(int n) => n.toString().padLeft(2, '0');
 
   /// '2026-11-17T18:05:00.000' -> '17/11/2026 18:05'
   static String fecha(String iso) {
     final f = DateTime.tryParse(iso);
+    // si no se puede parsear la dejamos tal cual
     if (f == null) return iso;
     return '${_dosDigitos(f.day)}/${_dosDigitos(f.month)}/${f.year} '
         '${_dosDigitos(f.hour)}:${_dosDigitos(f.minute)}';
