@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 /// Constantes visuales: ningún valor de tamaño o espaciado se repite a mano.
 class AppConstantes {
+  // Espaciados (márgenes y paddings)
   static const double espacioXs = 4;
   static const double espacioS = 8;
   static const double espacioM = 16;
   static const double espacioL = 24;
   static const double espacioXl = 32;
 
+  // Bordes redondeados y tamaños del tablero
   static const double radioFicha = 8;
   static const double radioTarjeta = 12;
   static const double separacionFichas = 8;
@@ -16,6 +18,7 @@ class AppConstantes {
   static const int tamanoTablero = 4;
   static const double umbralSwipe = 24; // px mínimos para aceptar un deslizamiento
 
+  // Duración de las animaciones
   static const Duration animacionFicha = Duration(milliseconds: 150);
   static const Duration animacionColor = Duration(milliseconds: 200);
 }
@@ -29,6 +32,7 @@ class AppTextos {
   static const TextStyle valor =
       TextStyle(fontSize: 22, fontWeight: FontWeight.w800);
 
+  // Cuantas más cifras tiene el número más pequeña la letra, para que quepa
   static double tamanoTextoFicha(int valor) {
     if (valor < 100) return 32;
     if (valor < 1000) return 28;
@@ -41,6 +45,7 @@ class AppTextos {
 enum PaletaFichas { clasica, oceano, bosque }
 
 extension PaletaFichasX on PaletaFichas {
+  // Nombre que se ve en la pantalla de Ajustes
   String get nombre => switch (this) {
         PaletaFichas.clasica => 'Clásica',
         PaletaFichas.oceano => 'Océano',
@@ -69,6 +74,9 @@ extension PaletaFichasX on PaletaFichas {
           ],
       };
 
+  /// Color de la ficha según su valor.
+  /// Se calcula el índice contando cuántas veces se puede dividir entre 2
+  /// (2 -> 0, 4 -> 1, 8 -> 2...). A partir de 2048 se usa un gris oscuro.
   Color colorFicha(int valor) {
     if (valor <= 0) return Colors.transparent;
     var indice = 0;
@@ -93,6 +101,7 @@ extension PaletaFichasX on PaletaFichas {
 
 /// Temas claro y oscuro de la aplicación.
 class AppTheme {
+  // Color base a partir del cual Material 3 genera todo el esquema
   static const Color semilla = Color(0xFFF59563);
 
   // Colores del tablero según el modo
@@ -104,6 +113,7 @@ class AppTheme {
   static ThemeData get claro => _construir(Brightness.light);
   static ThemeData get oscuro => _construir(Brightness.dark);
 
+  // Los dos temas se montan igual, solo cambia el brillo
   static ThemeData _construir(Brightness brillo) {
     final esquema =
         ColorScheme.fromSeed(seedColor: semilla, brightness: brillo);
@@ -139,6 +149,7 @@ class AppTheme {
     );
   }
 
+  // Estos dos los usa el tablero según si estamos en modo oscuro o no
   static Color colorTablero(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
           ? tableroOscuro
