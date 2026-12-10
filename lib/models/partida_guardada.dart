@@ -25,6 +25,7 @@ class PartidaGuardada {
         'segundos_transcurridos': segundosTranscurridos,
       };
 
+  // Al leer hay que deshacer el JSON y volver a convertir a List<int>
   factory PartidaGuardada.fromMap(Map<String, Object?> map) => PartidaGuardada(
         tablero: (jsonDecode(map['tablero'] as String) as List)
             .map((e) => e as int)
