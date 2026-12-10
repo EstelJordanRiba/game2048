@@ -21,9 +21,11 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  // Opciones del desplegable de ficha (null = sin filtro)
   static const List<int?> _opcionesFicha = [null, 128, 256, 512, 1024, 2048];
 
   final _dao = PartidaDao();
+  // texto del buscador por jugador
   final _filtroNombre = TextEditingController();
   int? _fichaMinima;
   late Future<List<Partida>> _futuro;
@@ -43,6 +45,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     super.dispose();
   }
 
+  // Consulta a la BD con los filtros que haya puestos ahora mismo
   Future<List<Partida>> _consultar() => _dao.obtenerHistorial(
         jugador: _filtroNombre.text,
         fichaMinima: _fichaMinima,
@@ -52,6 +55,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (mounted) setState(() => _futuro = _consultar());
   }
 
+  // Enseña un SnackBar (quitando antes el que hubiera)
   void _mensaje(String texto, {SnackBarAction? accion}) {
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -71,6 +75,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  // Diálogo de "¿seguro?" antes de borrar
   Future<bool> _confirmarBorrado() => ConfirmDialog.mostrar(
         context,
         titulo: 'Eliminar partida',
@@ -90,6 +95,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           label: 'Deshacer',
           onPressed: () async {
             try {
+              // la volvemos a meter con el mismo id
               await _dao.restaurar(partida);
             } catch (e) {
               _mensaje('$e');
@@ -99,12 +105,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
       );
     } catch (e) {
       _mensaje('$e');
+      // si ha fallado recargamos para que la partida vuelva a salir en la lista
       _recargar();
     }
   }
 
   /// Pulsación larga: menú de opciones.
   Future<void> _mostrarMenu(Partida partida) async {
+    // El menú de abajo devuelve "detalle", "eliminar" o null si se cierra
     final opcion = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
@@ -133,6 +141,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  // Barra de arriba con el buscador y el desplegable
   Widget _filtros() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppConstantes.espacioM,
@@ -156,6 +165,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         },
                       ),
               ),
+              // filtra mientras escribes
               onChanged: (_) => _recargar(),
             ),
           ),
@@ -190,6 +200,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           _filtros(),
           Expanded(
             child: RefreshIndicator(
+              // Arrastrar hacia abajo para recargar
               onRefresh: () async {
                 _recargar();
                 try {
@@ -210,6 +221,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   itemCount: partidas.length,
                   itemBuilder: (context, i) {
                     final partida = partidas[i];
+                    // Deslizar hacia la izquierda para borrar (fondo rojo con papelera)
                     return Dismissible(
                       key: ValueKey<int>(partida.id!),
                       direction: DismissDirection.endToStart,
@@ -221,6 +233,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         child: Icon(Icons.delete,
                             color: Theme.of(context).colorScheme.onError),
                       ),
+                      // si dice que no, la fila vuelve a su sitio
                       confirmDismiss: (_) => _confirmarBorrado(),
                       onDismissed: (_) {
                         // Se quita de la lista al momento y luego se borra en BD
