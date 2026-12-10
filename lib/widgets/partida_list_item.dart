@@ -28,9 +28,12 @@ class PartidaListItem extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       onLongPress: onLongPress,
+      // El círculo de la izquierda tiene el color de la ficha máxima.
+      // En el ranking enseña la posición y en el historial la ficha.
       leading: CircleAvatar(
         backgroundColor: paleta.colorFicha(ficha),
         foregroundColor: paleta.colorTexto(ficha),
+        // FittedBox para que números largos como 2048 no se salgan
         child: FittedBox(
           child: Padding(
             padding: const EdgeInsets.all(AppConstantes.espacioXs),
@@ -47,6 +50,7 @@ class PartidaListItem extends StatelessWidget {
         '${Formato.duracion(partida.duracionSegundos)}\n'
         '${Formato.fecha(partida.fecha)}',
       ),
+      // el subtítulo tiene dos líneas
       isThreeLine: true,
       trailing: const Icon(Icons.chevron_right),
     );
